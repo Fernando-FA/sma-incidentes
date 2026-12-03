@@ -1,6 +1,6 @@
 # Guía para completar el informe de la tarea
 
-Repositorio privado creado: [https://github.com/Fernando-FA/sma-incidentes](https://github.com/Fernando-FA/sma-incidentes). Subida de código y video: pendientes.
+Repositorio privado creado: [https://github.com/Fernando-FA/sma-incidentes](https://github.com/Fernando-FA/sma-incidentes). Código subido a main. Video: lo grabará el estudiante.
 
 Este archivo guía la entrega; no es el informe final ni afirma que Gemini haya sido probado.
 
@@ -30,4 +30,4 @@ Este archivo guía la entrega; no es el informe final ni afirma que Gemini haya 
 - 15–18: cálculo de prioridad, lectura del plan y comprobación de resultados.
 - 18–20: comparación JADE, límites y conclusiones.
 
-Todos los integrantes deben aparecer. Preparar las terminales sin mostrar claves. Completar los enlaces y exportar el informe a PDF antes de la entrega del coordinador del grupo. El repositorio privado está creado, pendiente de subir el código; el video sigue pendiente.
+Todos los integrantes deben aparecer. Preparar las terminales sin mostrar claves. Completar los enlaces y exportar el informe a PDF antes de la entrega del coordinador del grupo. El código está subido al repositorio privado; el estudiante grabará el video.

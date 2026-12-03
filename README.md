@@ -155,7 +155,7 @@ Captura también las terminales con `A2A_STATE`, `A2A_DISPATCH`, `MCP_DISCOVERY`
 
 **No captures** el `.env`, `docker inspect` completo ni `docker compose config` expandido: pueden mostrar secretos. Para validar sintaxis sin mostrarlos usa `docker compose config --quiet`.
 
-El enunciado pide equipo de tres, repositorio del grupo, informe PDF y video de hasta 20 minutos con todos los integrantes. El repositorio privado ya está creado; la subida del código, el informe final y el video quedan pendientes. Ver `docs/guia-informe.md`.
+El enunciado pide equipo de tres, repositorio del grupo, informe PDF y video de hasta 20 minutos con todos los integrantes. El código ya está subido al repositorio privado. Quedan pendientes la validación real con Gemini y el informe final; el estudiante grabará el video. Ver `docs/guia-informe.md`.
 
 ## Archivos principales
 

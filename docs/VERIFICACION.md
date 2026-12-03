@@ -32,7 +32,7 @@ Evidencia completa: `evidencias/mock-20261202-224958/`. `05-validacion.txt` info
 ## Credenciales y publicación
 
 No se creó ni leyó un .env real. .env.example tiene GEMINI_API_KEY vacío.
-Repositorio privado vacío creado por solicitud posterior del usuario: https://github.com/Fernando-FA/sma-incidentes. Rama local: main; remoto: origin. Subida de archivos pendiente de autorización. git check-ignore confirmó .env, .env.local y .env.production excluidos; .env.example permanece incluido.
+Repositorio privado creado por solicitud posterior del usuario: https://github.com/Fernando-FA/sma-incidentes. Rama local: main; remoto: origin. Código subido a main con autorización explícita del usuario. git check-ignore confirmó .env, .env.local y .env.production excluidos; .env.example permanece incluido.
 .dockerignore excluye las credenciales. Se verificó que /app/.env no existe en el contenedor y que el modo mock tiene la API key vacía.
 
 ## Pendiente de Gemini
@@ -42,4 +42,4 @@ Ejecutar solo compose.yaml (sin compose.mock.yaml), recrear contenedores y lanza
 
 Pendiente: autenticación real, disponibilidad/cuota del modelo gemini-2.5-flash-lite, selección real por capacidades, llamadas de herramienta propuestas por Gemini y revisión de la calidad del plan. Las pruebas mock no prueban esas decisiones.
 
-El informe PDF, capturas de navegador, datos de integrantes y video son entregas posteriores. El repositorio privado fue creado, pero aún no se han subido archivos ni video.
+El informe PDF, capturas de navegador, datos de integrantes y video son entregas posteriores. Los archivos del proyecto ya se subieron al repositorio privado. El estudiante grabará el video; no se ha subido ningún video.
