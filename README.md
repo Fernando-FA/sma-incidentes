@@ -21,6 +21,38 @@ Resultado esperado: **prioridad P1**, iniciar la atención en 15 minutos, respon
 
 > El sistema **solo propone** acciones; no modifica ninguna infraestructura.
 
+## ¿Cómo funciona? (explicación funcional)
+
+Funciona como una **mesa de ayuda con tres especialistas**:
+
+1. **Llega el incidente**, descrito en lenguaje natural, por ejemplo: *"el portal de emisión falla y los corredores no pueden emitir pólizas"*.
+2. **El coordinador lee el caso** y decide a qué especialista pedirle cada parte del análisis, según lo que cada uno declara saber hacer.
+3. **El especialista de impacto investiga** en el catálogo de servicios de la empresa: qué sistema falló, de qué depende, qué procesos de negocio afecta y quién es el responsable. Con eso **juzga qué tan grave es** (impacto alto, medio o bajo).
+4. **El especialista de respuesta decide la urgencia** y aplica la **matriz de prioridad** de la empresa: impacto × urgencia = P1, P2, P3 o P4. Luego **redacta las recomendaciones**: acciones, responsables, comunicación a corredores, cómo validar la recuperación y cuándo escalar.
+5. **El coordinador entrega un informe final** que separa los **hechos** de las **hipótesis** y lista los pendientes.
+
+### ¿Qué decide la IA y qué es fijo?
+
+| Parte | ¿Quién la hace? |
+|---|---|
+| Entender el incidente | **Gemini (IA)** |
+| Elegir qué especialista atiende cada etapa | **Gemini (IA)** |
+| Decidir el impacto y la urgencia (1 alto, 2 medio, 3 bajo) | **Gemini (IA)** |
+| Convertir impacto × urgencia en P1–P4 | **Regla fija** (matriz de prioridad, como en ITIL), para que la prioridad sea consistente y auditable |
+| Datos del catálogo (servicios, dependencias, responsables) | **Datos ficticios fijos**, consultados como si fueran la CMDB de la empresa |
+| Recomendaciones, plan de comunicación e informe final | **Gemini (IA)**: el texto se redacta en cada ejecución y su redacción varía |
+
+En resumen: **con API key, nada del resultado está escrito de antemano**. Si cambia el incidente, cambian el impacto, la urgencia, la prioridad y las recomendaciones. Las respuestas fijas solo existen en el **modo simulado**, que sirve para ensayar y está rotulado como SIMULADO.
+
+### Dos casos de ejemplo
+
+| Caso | Archivo | Situación | Resultado esperado |
+|---|---|---|---|
+| **Grave** | `examples/incidente.txt` | Portal de emisión caído para todos los corredores, sin alternativa manual | Impacto 1 × Urgencia 1 → **P1**: iniciar la atención en 15 min |
+| **Moderado** | `examples/incidente-p3.txt` | Portal de consulta lento con falla parcial, con alternativa por correo | Probablemente Impacto 2 × Urgencia 2 → **P3**: iniciar la atención en 240 min |
+
+En el caso moderado, Gemini decide los valores. Si elige otra combinación, la prioridad puede variar, por ejemplo P4. Eso demuestra que el resultado no está fijo.
+
 ## Tecnologías que demuestra
 
 | Concepto | Dónde se ve |
@@ -68,8 +100,11 @@ docker compose logs --tail 0 -f coordinador especialistas
 ```
 
 ```powershell
-# Terminal 2 — enviar el incidente y ver el resultado
+# Terminal 2 — caso grave (P1)
 docker compose exec -T coordinador python -m sma.client --url http://coordinador:9200
+
+# Terminal 2 — caso moderado (P3)
+docker compose exec -T coordinador python -m sma.client --url http://coordinador:9200 --file /app/examples/incidente-p3.txt
 ```
 
 Verás seis avances numerados y luego el reporte final:
