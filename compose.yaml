@@ -1,0 +1,44 @@
+name: sma-incidentes
+x-common: &common
+  image: sma-incidentes:local
+  build: .
+  init: true
+  env_file:
+    - path: .env
+      required: false
+  environment: &environment
+    LLM_MODE: ${LLM_MODE:-gemini}
+    GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash-lite}
+  networks: [sma]
+services:
+  coordinador:
+    <<: *common
+    environment:
+      <<: *environment
+      AGENTES: coordinador
+      URL_PUBLICA: http://coordinador
+      DIRECTORIO: /app/directorio.docker.json
+    ports: ["127.0.0.1:9200:9200"]
+    depends_on:
+      especialistas:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "sma.health", "9200"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  especialistas:
+    <<: *common
+    environment:
+      <<: *environment
+      AGENTES: impacto,respuesta
+      URL_PUBLICA: http://especialistas
+    ports: ["127.0.0.1:9201:9201", "127.0.0.1:9202:9202"]
+    healthcheck:
+      test: ["CMD", "python", "-m", "sma.health", "9201", "9202"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+networks:
+  sma:
+    driver: bridge

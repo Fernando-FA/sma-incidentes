@@ -1,0 +1,10 @@
+# Simulación explícita: no utiliza la clave aunque exista un .env.
+services:
+  coordinador:
+    environment:
+      LLM_MODE: mock
+      GEMINI_API_KEY: ""
+  especialistas:
+    environment:
+      LLM_MODE: mock
+      GEMINI_API_KEY: ""

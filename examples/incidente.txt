@@ -1,0 +1,1 @@
+El portal de emisión falla y los corredores no pueden emitir pólizas. La interrupción es total, afecta a todos los corredores y no hay alternativa manual habilitada. Se requiere atención inmediata. No se ha confirmado la causa raíz.
