@@ -55,6 +55,9 @@ async def test_end_to_end_real_http_a2a_mcp(running_agents):
     assert {"TASK_STATE_SUBMITTED","TASK_STATE_WORKING","TASK_STATE_COMPLETED"} <= set(result["estados"])
     artifact = json.loads(result["artefacto"])
     assert artifact["modo"] == "mock"
+    # Los seis avances deben llegar por la conexión A2A, no ser una animación local.
+    assert [message[1] for message in result["avances"]] == ["1", "2", "3", "4", "5", "6"]
+    assert "P1" in result["avances"][4]
     impact, response = artifact["colaboracion"]
     assert impact["etapa"] == "impacto" and response["etapa"] == "respuesta"
     impact_data = json.loads(impact["artefacto"])

@@ -7,8 +7,9 @@ x-common: &common
     - path: .env
       required: false
   environment: &environment
+    LOG_FORMAT: ${LOG_FORMAT:-pretty}
     LLM_MODE: ${LLM_MODE:-gemini}
-    GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash-lite}
+    GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
   networks: [sma]
 services:
   coordinador:

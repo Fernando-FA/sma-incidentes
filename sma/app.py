@@ -11,7 +11,7 @@ from a2a.server.tasks import InMemoryTaskStore, TaskUpdater
 from a2a.types import AgentCapabilities, AgentCard, AgentInterface, AgentSkill, Part, Task, TaskState, TaskStatus
 from sma.config import MODE, TASK_TIMEOUT
 from sma.agents import RUNNERS
-from sma.log import event
+from sma.log import event, progress_reporter, task_scope
 
 OFFSET = int(os.getenv("PORT_OFFSET", "0"))
 PROFILES = {
@@ -46,23 +46,37 @@ class Executor(AgentExecutor):
         await updater.start_work()
         event("A2A_STATE", agente=self.role, task_id=context.task_id, estado="WORKING")
         self.active[context.task_id] = asyncio.current_task()
+        async def report(text):
+            await updater.update_status(TaskState.TASK_STATE_WORKING,
+                                        message=updater.new_agent_message(parts=[Part(text=text)]))
+        reporter_token = progress_reporter.set(report)
+        scope_token = task_scope.set(context.task_id)
         try:
+            if self.role == "coordinador":
+                event("INCIDENT", texto=context.get_user_input())
             async with asyncio.timeout(TASK_TIMEOUT):
                 result = await RUNNERS[self.role](context.get_user_input())
             await updater.add_artifact(parts=[Part(text=json.dumps(result, ensure_ascii=False))],
                                        name=f"{self.role}_resultado")
+            if self.role == "coordinador":
+                event("FINAL_REPORT", resultado=result)
             await updater.complete()
             event("A2A_STATE", agente=self.role, task_id=context.task_id, estado="COMPLETED")
         except asyncio.CancelledError:
             event("A2A_STATE", agente=self.role, task_id=context.task_id, estado="CANCELED")
             raise
         except Exception as exc:
+            while isinstance(exc, BaseExceptionGroup) and len(exc.exceptions) == 1:
+                exc = exc.exceptions[0]  # anyio/MCP envuelve el error real
             # Mensajes controlados; nunca imprimir el error crudo del proveedor.
             safe = str(exc) if isinstance(exc, (ValueError, RuntimeError)) else f"Error {type(exc).__name__}"
             event("A2A_STATE", agente=self.role, task_id=context.task_id, estado="FAILED", detalle=safe)
             await updater.failed(updater.new_agent_message(parts=[Part(text=safe)]))
         finally:
             self.active.pop(context.task_id, None)
+            event("WAITING")
+            progress_reporter.reset(reporter_token)
+            task_scope.reset(scope_token)
 
     async def cancel(self, context: RequestContext, event_queue: EventQueue):
         task = self.active.get(context.task_id)

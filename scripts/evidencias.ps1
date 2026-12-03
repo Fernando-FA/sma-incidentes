@@ -22,7 +22,7 @@ foreach ($puerto in @(9200, 9201, 9202)) {
     Invoke-WebRequest -Uri "http://127.0.0.1:$puerto/.well-known/agent-card.json" -OutFile (Join-Path $salida "card-$puerto.json")
 }
 Guardar-Docker -Nombre "03-mcp.txt" -Argumentos ($composeArgs + @("exec", "-T", "especialistas", "python", "-m", "sma.probe_mcp"))
-Guardar-Docker -Nombre "04-a2a.txt" -Argumentos ($composeArgs + @("exec", "-T", "coordinador", "python", "-m", "sma.client", "--url", "http://coordinador:9200", "--output", "/tmp/resultado.json"))
+Guardar-Docker -Nombre "04-a2a.txt" -Argumentos ($composeArgs + @("exec", "-T", "coordinador", "python", "-m", "sma.client", "--format", "json", "--url", "http://coordinador:9200", "--output", "/tmp/resultado.json"))
 Guardar-Docker -Nombre "05-validacion.txt" -Argumentos ($composeArgs + @("exec", "-T", "coordinador", "python", "-m", "sma.verify_result", "/tmp/resultado.json", "--mode", $Modo))
 Guardar-Docker -Nombre "06-copia.txt" -Argumentos ($composeArgs + @("cp", "coordinador:/tmp/resultado.json", (Join-Path $salida "resultado.json")))
 Guardar-Docker -Nombre "07-logs.txt" -Argumentos ($composeArgs + @("logs", "--no-color"))

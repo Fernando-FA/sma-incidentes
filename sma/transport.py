@@ -5,7 +5,7 @@ from a2a.client import A2ACardResolver, ClientConfig, create_client
 from a2a.helpers import get_artifact_text, get_message_text
 from a2a.types import Message, Part, Role, SendMessageRequest, TaskState
 from sma.config import TASK_TIMEOUT
-from sma.log import event
+from sma.log import event, relay_progress
 
 async def discover(urls):
     cards = {}
@@ -24,7 +24,7 @@ async def discover(urls):
 async def send_task(card, text):
     http = httpx.AsyncClient(timeout=httpx.Timeout(TASK_TIMEOUT, connect=15))
     client = await create_client(card, client_config=ClientConfig(httpx_client=http))
-    states, artifacts, task_id = [], {}, None
+    states, artifacts, task_id, advances = [], {}, None, []
     try:
         async with asyncio.timeout(TASK_TIMEOUT):
             message = Message(role=Role.ROLE_USER, message_id=str(uuid.uuid4()), parts=[Part(text=text)])
@@ -48,15 +48,22 @@ async def send_task(card, text):
                           nombre=artifact.name, texto=get_artifact_text(artifact))
                 if status is not None:
                     state = TaskState.Name(status.state)
-                    states.append(state)
-                    event("A2A_STATE", agente=card.name, task_id=task_id, estado=state)
+                    if not states or states[-1] != state:
+                        states.append(state)
+                    note = get_message_text(status.message) if status.HasField("message") else ""
+                    has_progress = bool(note) and status.state == TaskState.TASK_STATE_WORKING
+                    event("A2A_STATE", agente=card.name, task_id=task_id, estado=state,
+                          remote=True, con_avance=has_progress)
+                    if has_progress:
+                        advances.append(note)
+                        await relay_progress(note)
                     if status.state in (TaskState.TASK_STATE_FAILED, TaskState.TASK_STATE_CANCELED,
                                         TaskState.TASK_STATE_REJECTED):
                         note = get_message_text(status.message) if status.HasField("message") else state
                         raise RuntimeError(f"Tarea remota no completada: {note}")
         if not states or states[-1] != "TASK_STATE_COMPLETED" or not artifacts:
             raise RuntimeError("El agente no entregó una tarea COMPLETED con artefacto")
-        return {"task_id": task_id, "estados": states, "artefacto": "\n".join(artifacts.values())}
+        return {"task_id": task_id, "estados": states, "avances": advances, "artefacto": "\n".join(artifacts.values())}
     finally:
         await client.close()
         await http.aclose()

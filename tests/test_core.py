@@ -99,3 +99,27 @@ async def test_gemini_adapter_without_network(monkeypatch):
         assert config.tools[0].function_declarations[0].parameters_json_schema["type"] == "object"
     finally:
         await backend.close()
+
+
+def test_gemini_function_calling_uses_beta_api(monkeypatch):
+    from unittest.mock import patch
+    from google import genai
+    monkeypatch.setenv("GEMINI_API_KEY", "test-placeholder-never-sent")
+    with patch("sma.llm.genai.Client", wraps=genai.Client) as factory:
+        backend = Gemini()
+        try:
+            assert factory.call_args.kwargs["http_options"].api_version == "v1beta"
+        finally:
+            backend.client.close()
+
+def test_gemini_error_preserves_reason_and_redacts_key(monkeypatch):
+    from types import SimpleNamespace
+    from sma.llm import gemini_error_message
+    key = "test-secret-only-for-regression"
+    monkeypatch.setenv("GEMINI_API_KEY", key)
+    error = SimpleNamespace(code=400, message=(
+        "Function calling requires v1beta. key=" + key +
+        " https://example.invalid/request?key=" + key))
+    message = gemini_error_message(error)
+    assert "400" in message and "v1beta" in message
+    assert key not in message and "https://" not in message

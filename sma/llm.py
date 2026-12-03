@@ -1,18 +1,32 @@
 """Bucle manual: modelo -> function_call -> herramienta -> function_response -> modelo."""
 import asyncio
 import os
+import re
 from google import genai
 from google.genai import types
 from jsonschema import validate, ValidationError
 from sma.config import MODEL, MODE, MAX_STEPS
 from sma.log import event
 
+def gemini_error_message(exc):
+    """Conservar el motivo del proveedor sin registrar credenciales ni URLs."""
+    code = getattr(exc, "code", "sin_codigo")
+    detail = str(getattr(exc, "message", "") or "Revise modelo, cuota o conexión.")
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if key:
+        detail = detail.replace(key, "[CLAVE OCULTA]")
+    detail = re.sub(r"AIza[0-9A-Za-z_-]{20,}", "[CLAVE OCULTA]", detail)
+    detail = re.sub(r"https?://[^\s]+", "[URL OCULTA]", detail)
+    detail = re.sub(r"(?i)((?:key|token|authorization)\s*[:=]\s*)[^\s,;]+",
+                    r"\1[OCULTO]", detail)
+    return f"Gemini no respondió (código {code}): {detail[:1500]}"
+
 class Gemini:
     def __init__(self):
         key = os.getenv("GEMINI_API_KEY", "").strip()
         if not key:
             raise RuntimeError("Falta GEMINI_API_KEY en el .env local")
-        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=60000))
+        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta", timeout=60000))
 
     async def generate(self, system, messages, declarations, role):
         config = types.GenerateContentConfig(
@@ -26,9 +40,7 @@ class Gemini:
         try:
             response = await self.client.aio.models.generate_content(model=MODEL, contents=messages, config=config)
         except Exception as exc:
-            # No imprimir URLs, cabeceras o mensajes del SDK que pudieran contener secretos.
-            code = getattr(exc, "code", "sin_codigo")
-            raise RuntimeError(f"Gemini no respondió (código {code}); revise clave, modelo, cuota o conexión") from None
+            raise RuntimeError(gemini_error_message(exc)) from None
         if not response.candidates or not response.candidates[0].content:
             raise RuntimeError("Gemini devolvió una respuesta vacía o bloqueada")
         return response.candidates[0].content
